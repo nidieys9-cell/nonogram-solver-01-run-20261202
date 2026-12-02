@@ -692,7 +692,15 @@ function solveOne(p) {
   const grid = new Int8Array(cells);
   const ctx = {
     work: 0,
-    budget: Math.max(20000, Math.floor((TOTAL_BUDGET * cells) / 22000)),
+    // A puzzle's share scales with its cell count, but the largest puzzles
+    // burn their whole share without solving (even five times the share did
+    // not crack one): cap a single puzzle so the set's wall stays well
+    // inside the 60 s budget on a slower sandbox. The medium puzzles that
+    // do solve sit far below the cap.
+    budget: Math.min(
+      Math.max(20000, Math.floor((TOTAL_BUDGET * cells) / 22000)),
+      120000,
+    ),
     limit: 0,
     nodes: 0,
   };
